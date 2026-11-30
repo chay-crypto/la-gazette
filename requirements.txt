@@ -1,0 +1,5 @@
+feedparser
+httpx
+scikit-learn
+jinja2
+pytest
