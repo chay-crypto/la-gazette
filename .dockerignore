@@ -19,7 +19,3 @@ venv
 data/
 dist/
 build/
-# Configuration locale et secrets
-.env
-.env.*
-!.env.example
