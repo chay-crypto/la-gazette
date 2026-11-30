@@ -8,4 +8,4 @@ if [ ! -f .env ]; then
 fi
 
 docker compose up --build -d --wait db
-docker compose run --build --rm pipeline
+docker compose run --build --rm pipeline python -m src.collecte

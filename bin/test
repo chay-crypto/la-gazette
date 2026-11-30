@@ -7,4 +7,7 @@ if [ ! -f .env ]; then
     cp .env.example .env
 fi
 
-docker compose run --build --rm --no-deps pipeline python -m pytest -v -p no:cacheprovider
+docker compose run --build --rm --no-deps pipeline sh -c '
+    python -m ruff check --no-cache src tests &&
+    python -m pytest -v -p no:cacheprovider
+'
