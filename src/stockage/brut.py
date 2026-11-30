@@ -8,7 +8,7 @@ from __future__ import annotations
 import json
 import re
 import unicodedata
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 
 
@@ -20,7 +20,7 @@ def slug(nom: str) -> str:
 
 def dossier_execution(base: str | Path, quand: datetime) -> Path:
     """Dossier d'une exécution : base/AAAA-MM-JJ/HHMMSS (heure UTC)."""
-    quand = quand.astimezone(timezone.utc)
+    quand = quand.astimezone(UTC)
     return Path(base) / quand.strftime("%Y-%m-%d") / quand.strftime("%H%M%S")
 
 
@@ -28,7 +28,7 @@ def sauver_brut(
     resultats: list[dict], base: str | Path = "data/raw", quand: datetime | None = None
 ) -> list[Path]:
     """Écrit un JSON par source. Renvoie la liste des fichiers écrits."""
-    quand = quand or datetime.now(timezone.utc)
+    quand = quand or datetime.now(UTC)
     dossier = dossier_execution(base, quand)
     dossier.mkdir(parents=True, exist_ok=True)
     fichiers = []

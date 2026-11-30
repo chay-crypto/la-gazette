@@ -1,9 +1,9 @@
 import json
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 from src.stockage.brut import sauver_brut, slug
 
-QUAND = datetime(2026, 11, 30, 6, 0, 5, tzinfo=timezone.utc)
+QUAND = datetime(2026, 11, 30, 6, 0, 5, tzinfo=UTC)
 RESULTATS = [
     {
         "source": "L'Est Républicain",

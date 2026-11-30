@@ -10,7 +10,7 @@ import csv
 import html
 import re
 from calendar import timegm
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 
 import feedparser
@@ -58,7 +58,7 @@ def _date_utc(entree) -> str | None:
     t = entree.get("published_parsed") or entree.get("updated_parsed")
     if not t:
         return None
-    return datetime.fromtimestamp(timegm(t), tz=timezone.utc).isoformat()
+    return datetime.fromtimestamp(timegm(t), tz=UTC).isoformat()
 
 
 def parser_flux(contenu: bytes | str, source: dict) -> list[dict]:
@@ -96,7 +96,7 @@ def collecter_source(source: dict, client: httpx.Client | None = None) -> dict:
     resultat = {
         "source": source["nom"],
         "url": source["url"],
-        "collecte_a": datetime.now(timezone.utc).isoformat(),
+        "collecte_a": datetime.now(UTC).isoformat(),
         "statut_http": None,
         "erreur": None,
         "articles": [],
