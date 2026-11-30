@@ -7,7 +7,7 @@ flowchart LR
     end
 
     subgraph HOST["Docker Compose — nos machines, puis infra de prod (TD 4/6)"]
-        CRON(["Ordonnanceur<br/>cron 06:00"])
+        CRON(["Ordonnanceur<br/>cron : collecte /2 h<br/>édition 06:00"])
 
         C["1. Collecte<br/>Python · feedparser"]
         B[("2. Stockage brut<br/>JSON horodatés<br/>data/raw/AAAA-MM-JJ/")]
@@ -49,4 +49,4 @@ flowchart LR
 
 ## Où ça tourne
 
-Tout tourne en conteneurs Docker orchestrés par Docker Compose : `pipeline` (Python, lancé par cron à 6 h), `nginx` (sert l'édition), `uptime-kuma` (alerte). Les données (brut JSON + `gazette.db` SQLite) sont dans un volume Docker. Prometheus + Grafana s'ajouteront avec l'infra de prod. Sur nos postes jusqu'à la mise à disposition de l'infra (TD 4 ou 6), puis déployé à l'identique.
+Tout tourne en conteneurs Docker orchestrés par Docker Compose : `pipeline` (Python, lancé par cron : collecte toutes les 2 h, édition à 6 h), `nginx` (sert l'édition), `uptime-kuma` (alerte). Les données (brut JSON + `gazette.db` SQLite) sont dans un volume Docker. Prometheus + Grafana s'ajouteront avec l'infra de prod. Sur nos postes jusqu'à la mise à disposition de l'infra (TD 4 ou 6), puis déployé à l'identique.

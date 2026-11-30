@@ -27,5 +27,5 @@ sources.csv  journaux suivis et leurs flux
 
 ## Équipe
 
-- _prénom_ (chay-crypto) : données
+- Chaima(chay-crypto) : données
 - Ghaith Ben Hammed (ghaithbenhammed) : DevOps
