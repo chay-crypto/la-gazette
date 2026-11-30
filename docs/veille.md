@@ -2,6 +2,8 @@
 
 Six sujets. Pour chacun : deux options, leurs limites, notre reco. Les choix retenus sont repris dans [`cadrage.md`](cadrage.md).
 
+> **Mise à jour du 30/11 (après échange avec l'enseignant)** : les recos des sujets 2, 3 et 4 ont été révisées : Prefect au lieu de cron, PostgreSQL au lieu de SQLite, BERTopic avec TF-IDF comme référence.
+
 ## 1. Récupérer la presse — comment on y accède, sous quelle forme, les pièges
 
 |          | Option A : flux RSS / Atom                                                                                                                 | Option B : API officielle de l'éditeur                                                                                   |
@@ -20,18 +22,18 @@ Six sujets. Pour chacun : deux options, leurs limites, notre reco. Les choix ret
 | Principe | Cron planifie la collecte toutes les 2 h et la génération quotidienne de l'édition à partir de 6 h.                                    | Les étapes forment un DAG avec planification, reprises automatiques et interface web                                                     |
 | Limites  | Pas de reprise automatique ni d'historique des exécutions ; rien ne prévient si le job ne s'est pas lancé (il faut l'ajouter soi-même) | Airflow est lourd (scheduler, base de métadonnées, webserver) pour un seul job par jour sur un portable ; une brique de plus à maintenir |
 
-**Reco : cron + un script idempotent par étape.** Relancer, c'est relancer la commande : chaque étape peut être rejouée sans créer de doublons, et le brut du jour est conservé. Un heartbeat de succès est envoyé uniquement après vérification de la publication de l'édition du jour. **Prefect** est le plan B si le pipeline se complexifie ; il est plus léger qu'Airflow et s'écrit en Python pur.
+**Reco : Prefect** (révisée ; reco initiale : cron). Nos besoins dépassent ce que cron offre seul : deux rythmes (collecte toutes les 2 h, édition à 6 h), reprises en cas d'erreur réseau, historique pour savoir ce qui a tourné. Prefect les fournit nativement, s'écrit en Python pur (des fonctions décorées `@flow` / `@task`) et s'auto-héberge en deux conteneurs, contrairement à Airflow qui demande scheduler, webserver et base de métadonnées. Les étapes restent idempotentes : relancer un flow ne crée pas de doublons. Un heartbeat de succès est envoyé uniquement après vérification de la publication de l'édition du jour.
 
 ### Stratégie d'exécution et de reprise
 
-- Collecte RSS toutes les 2 h (`0 */2 * * *`).
-- Traitement quotidien de l'édition à partir de 6 h,
+- Flow de collecte RSS toutes les 2 h (planification Prefect `0 */2 * * *`).
+- Flow quotidien (nettoyage, thèmes, édition) à partir de 6 h,
   après la collecte de 6 h.
 - Fuseau horaire : `Europe/Paris`.
-- Cron exécuté dans un conteneur Linux.
+- Serveur Prefect et worker exécutés dans des conteneurs (Docker Compose).
 - Édition disponible au plus tard à 7 h.
-- Relances limitées en cas d'erreur temporaire.
-- Verrouillage pour éviter les exécutions concurrentes.
+- Relances limitées en cas d'erreur temporaire (`retries` des tâches Prefect).
+- Limite de concurrence Prefect pour éviter deux exécutions du même flow en parallèle.
 - Étapes idempotentes pour permettre leur rejeu.
 - Heartbeat de succès de l'édition uniquement après
   vérification de sa publication.
@@ -59,7 +61,7 @@ Le **brut** est conservé en JSON horodaté par source et par exécution (`data/
 | Principe | Une base SQL dans un seul fichier (`data/gazette.db`), lue et écrite par le pipeline                       | Un serveur de base de données dans son propre conteneur                                           |
 | Limites  | Un seul écrivain à la fois ; pas d'accès réseau ; moins adapté si plusieurs services écrivent en parallèle | Un service de plus à faire tourner, configurer, sauvegarder ; surdimensionné pour un lot par jour |
 
-**Reco : SQLite.** Le pipeline utilise un seul processus d'écriture à la fois: la limite d'un écrivain ne nous gêne pas. C'est zéro infra, le fichier est dans un volume Docker, et une contrainte `UNIQUE` sur l'URL canonique règle le dédoublonnage. Comme c'est du SQL standard, passer à PostgreSQL plus tard (si l'infra de prod ou plusieurs écrivains le demandent) ne change pas la logique.
+**Reco : PostgreSQL** (révisée ; reco initiale : SQLite). Avec une collecte toutes les 2 h, des traitements et Prefect qui tournent en parallèle, plusieurs processus peuvent écrire en même temps : PostgreSQL gère cette concurrence, SQLite non. Il est accessible par le réseau depuis tous les conteneurs, c'est le standard qu'on retrouvera en production, et une contrainte `UNIQUE` sur l'URL canonique règle le dédoublonnage. Le coût (un service de plus) est absorbé par Docker Compose et un volume persistant, avec une sauvegarde `pg_dump`.
 
 Le brut est conservé en JSON horodaté par source et
 par exécution, avec uniquement les champs autorisés
@@ -72,7 +74,7 @@ et les métadonnées techniques de collecte.
 | Principe | Chaque article devient un vecteur de mots pondérés ; on regroupe les vecteurs proches et on nomme chaque groupe avec ses mots les plus forts | Un modèle pré-entraîné encode le sens du texte, ce qui rapproche des articles qui n'utilisent pas les mêmes mots |
 | Limites  | Sensible aux synonymes ; textes courts (titre + chapô) donc vecteurs creux ; il faut choisir le nombre de clusters (KMeans)                  | Modèle de plusieurs centaines de Mo, plus lent sans GPU, moins explicable, image Docker plus lourde              |
 
-**Reco : A pour démarrer.** C'est rapide, explicable (on peut montrer pourquoi un article est dans un thème) et ça tourne partout. HDBSCAN évite de fixer le nombre de thèmes. On passera à B seulement si la qualité des thèmes est mauvaise sur nos données réelles. Dans les deux cas, pas de LLM : c'est hors sujet.
+**Reco : B avec BERTopic, et A comme référence** (révisée ; reco initiale : A seul). Nos textes sont courts (titre + extrait) : TF-IDF y voit peu de mots en commun, alors que les embeddings rapprochent des articles qui parlent du même sujet avec des mots différents. BERTopic enchaîne embeddings, HDBSCAN (pas besoin de fixer le nombre de thèmes) et un TF-IDF par thème qui donne des mots-clés lisibles, donc le résultat reste explicable. On utilisera un petit modèle multilingue (français) sur CPU. TF-IDF + KMeans tourne en parallèle sur les mêmes données comme **base de comparaison** (cohérence des thèmes, nombre d'articles non classés) et comme **solution de repli** si BERTopic échoue. Dans les deux cas, pas de LLM : c'est hors sujet.
 
 ## 5. Surveiller — métriques, alertes, journaux
 
@@ -138,7 +140,7 @@ dans des fichiers versionnés dans Git.
 - `.dockerignore` : exclusion des fichiers inutiles
   lors de la construction de l'image Docker.
 
-Les données brutes et la base SQLite seront conservées
+Les données brutes et la base PostgreSQL seront conservées
 dans un stockage persistant, indépendant du cycle de vie
 des conteneurs.
 

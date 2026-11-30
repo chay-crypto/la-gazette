@@ -6,7 +6,7 @@ Chaque matin à 7 h, La gazette publie une édition qui résume **les thèmes ab
 
 ## Pipeline
 
-collecte RSS → stockage brut (JSON) → nettoyage + qualité (SQLite) → regroupement par thèmes → édition HTML → supervision
+collecte RSS → stockage brut (JSON) → nettoyage + qualité (PostgreSQL) → regroupement par thèmes (BERTopic) → édition HTML → supervision
 
 ## Documentation
 
