@@ -37,7 +37,7 @@ python -m pytest -q
 python -m src.collecte
 ```
 
-La commande lit les flux de `sources.csv` et écrit un fichier JSON par journal dans `data/raw/AAAA-MM-JJ/HHMMSS/`. Une ligne de log par journal indique le code HTTP et le nombre d'articles.
+La commande lit les flux de `sources.csv` et écrit un fichier JSON par article dans `data/articles_bruts/<source>/`. Un article déjà collecté n'est jamais réécrit : on peut la relancer sans créer de doublon. Une ligne de log par journal indique le statut, les articles reçus, écrits, ignorés et la durée. Le format des données est décrit dans [docs/donnees.md](docs/donnees.md).
 
 ## Contribuer
 
@@ -64,6 +64,7 @@ sources.csv  journaux suivis et adresses de leurs flux
 - [Note de cadrage](docs/cadrage.md)
 - [Veille technologique](docs/veille.md)
 - [Architecture](docs/architecture.md)
+- [Dictionnaire de données](docs/donnees.md)
 - [Stratégie CI/CD](docs/ci-cd.md)
 - [Sources](sources.csv)
 
