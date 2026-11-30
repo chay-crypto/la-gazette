@@ -7,5 +7,15 @@ if [ ! -f .env ]; then
     cp .env.example .env
 fi
 
-docker compose up --build -d --wait db
-docker compose run --build --rm pipeline python -m src.collecte
+docker compose build pipeline
+docker compose up -d --wait db
+
+docker compose exec -T db sh -c \
+    'psql -v ON_ERROR_STOP=1 -U "$POSTGRES_USER" -d "$POSTGRES_DB"' \
+    < infra/postgres/init-prefect.sql
+
+docker compose up -d --wait prefect-server prefect-runner
+
+echo "La Gazette est operationnelle."
+echo "Interface Prefect : http://localhost:4200"
+echo "Collecte automatique toutes les 30 minutes."
