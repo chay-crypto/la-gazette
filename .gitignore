@@ -16,3 +16,7 @@ data/
 .DS_Store
 .idea/
 .vscode/
+# Configuration locale et secrets
+.env
+.env.*
+!.env.example
