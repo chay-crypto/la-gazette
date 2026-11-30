@@ -28,11 +28,12 @@ def test_deux_passages_zero_doublon(tmp_path):
     premier = collecter_et_stocker(SOURCE, tmp_path, client)
     second = collecter_et_stocker(SOURCE, tmp_path, client)
 
-    # 1er passage : 3 reçus, 3 écrits ; 2e passage : 3 reçus, 0 écrit, 3 ignorés
-    assert premier["items_ecrits"] == 3 and premier["items_ignores"] == 0
-    assert second["items_recus"] == 3
-    assert second["items_ecrits"] == 0 and second["items_ignores"] == 3
-    assert len(list(tmp_path.rglob("*.json"))) == 3
+    # 1er passage : 5 reçus, 5 écrits ; 2e passage : 5 reçus, 0 écrit, 5 ignorés
+    assert premier["items_ecrits"] == 5 and premier["items_ignores"] == 0
+    assert second["items_recus"] == 5
+    assert second["items_ecrits"] == 0 and second["items_ignores"] == 5
+    assert premier["items_sans_lien"] == 1
+    assert len(list(tmp_path.rglob("*.json"))) == 5
 
 
 def test_second_passage_avec_etag_ne_retelecharge_pas(tmp_path):
@@ -48,7 +49,7 @@ def test_second_passage_avec_etag_ne_retelecharge_pas(tmp_path):
     assert premier["statut"] == OK
     assert second["statut"] == NON_MODIFIE
     assert second["items_recus"] == 0 and second["erreur"] is None
-    assert len(list(tmp_path.rglob("*.json"))) == 3
+    assert len(list(tmp_path.rglob("*.json"))) == 5
 
 
 def test_bilan_contient_les_compteurs(tmp_path):
@@ -61,6 +62,7 @@ def test_bilan_contient_les_compteurs(tmp_path):
         "items_recus",
         "items_ecrits",
         "items_ignores",
+        "items_sans_lien",
         "duree_ms",
     ):
         assert cle in bilan
@@ -114,6 +116,6 @@ def test_source_en_panne_ne_bloque_pas_les_autres(tmp_path, serveur_local):
     panne, saine = bilan["details"]
 
     assert panne["statut"] == ERREUR_TRANSITOIRE
-    assert saine["statut"] == OK and saine["items_ecrits"] == 3
+    assert saine["statut"] == OK and saine["items_ecrits"] == 5
     assert bilan["sources_en_erreur"] == 1
-    assert bilan["items_ecrits"] == 3
+    assert bilan["items_ecrits"] == 5

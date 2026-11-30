@@ -7,6 +7,8 @@ from src.collecte.rss import (
     ERREUR_TRANSITOIRE,
     NON_MODIFIE,
     OK,
+    PAYLOAD_SUMMARY_MAX,
+    RESUME_MAX,
     charger_sources,
     classer_statut_http,
     collecter_source,
@@ -14,6 +16,7 @@ from src.collecte.rss import (
     identifiant,
     nettoyer_texte,
     parser_flux,
+    parser_flux_detail,
 )
 
 FIXTURES = Path(__file__).parent / "fixtures"
@@ -60,10 +63,25 @@ def test_articles_respectent_le_contrat():
         assert set(article) == CONTRAT
 
 
-def test_articles_sans_titre_ignores():
-    liens = [a["lien"] for a in parser_flux(RSS, SOURCE)]
-    assert len(liens) == 3
-    assert "https://exemple.fr/sans-titre" not in liens
+def test_article_sans_titre_garde_pour_le_nettoyage():
+    # le rejet « titre vide » se fait au TD 4, avec son motif
+    articles = parser_flux(RSS, SOURCE)
+    sans_titre = [a for a in articles if a["lien"] == "https://exemple.fr/sans-titre"]
+    assert len(sans_titre) == 1
+    assert sans_titre[0]["titre"] == ""
+
+
+def test_article_sans_lien_compte_mais_pas_garde():
+    articles, sans_lien = parser_flux_detail(RSS, SOURCE)
+    assert len(articles) == 5
+    assert sans_lien == 1
+    assert all(a["lien"] for a in articles)
+
+
+def test_chapo_long_tronque_dans_resume_et_payload():
+    long = next(a for a in parser_flux(RSS, SOURCE) if a["lien"].endswith("chapo-long"))
+    assert len(long["resume"]) == RESUME_MAX
+    assert len(long["payload"]["summary"]) == PAYLOAD_SUMMARY_MAX
 
 
 def test_id_stable_et_calcule_sur_source_et_lien():
@@ -155,7 +173,8 @@ def test_etag_et_last_modified_recuperes():
     assert resultat["statut"] == OK
     assert resultat["etag"] == '"v2"'
     assert resultat["last_modified"] == "Mon, 30 Nov 2026 10:00:00 GMT"
-    assert len(resultat["articles"]) == 3
+    assert len(resultat["articles"]) == 5
+    assert resultat["items_sans_lien"] == 1
 
 
 def test_classement_des_erreurs():

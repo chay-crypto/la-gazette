@@ -37,6 +37,7 @@ def collecter_et_stocker(
         "items_recus": len(resultat["articles"]),
         "items_ecrits": compteurs["ecrits"],
         "items_ignores": compteurs["ignores"],
+        "items_sans_lien": resultat["items_sans_lien"],
         "duree_ms": resultat["duree_ms"],
         "erreur": resultat["erreur"],
         "etag": resultat["etag"],
@@ -70,6 +71,7 @@ def collecter_tout(
         "items_recus": sum(d["items_recus"] for d in details),
         "items_ecrits": sum(d["items_ecrits"] for d in details),
         "items_ignores": sum(d["items_ignores"] for d in details),
+        "items_sans_lien": sum(d["items_sans_lien"] for d in details),
         "details": details,
     }
     resume = {k: v for k, v in bilan.items() if k != "details"}
