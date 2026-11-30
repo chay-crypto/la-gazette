@@ -21,6 +21,7 @@ Ce qu'on garde par article : **titre, extrait (chapô du flux), lien, date, sour
 ## 3. Contraintes
 
 - Édition disponible à **7 h** ; articles de **moins de 24 h** uniquement.
+- **Fenêtre de 24 h glissante** : l'édition de 6 h prend les articles publiés depuis 6 h la veille.
 - **Conditions des éditeurs** : flux RSS = usage personnel, non commercial ; on cite la source et on renvoie vers elle ; on respecte `robots.txt` et une fréquence de collecte raisonnable (User-Agent identifié).
 - **RGPD** : aucune donnée personnelle collectée ni stockée.
 - **Budget zéro** : nos machines pour l'instant, infra de prod fournie au TD 4 ou 6 → tout doit être **conteneurisé et reproductible** pour être déplacé sans réécriture.
@@ -33,7 +34,7 @@ Issue de la veille éclair (six sujets, deux options chacun) : voir [`veille.md`
 |---|---|---|
 | Langage | **Python 3.12** | Écosystème RSS (`feedparser`), data (`pandas`) et NLP (`scikit-learn`) ; connu de toute l'équipe |
 | Collecte | `feedparser` + `httpx` | Les éditeurs exposent du RSS : pas besoin de scraper, c'est légal et stable |
-| Stockage brut | Fichiers **JSON par source et par run** (`data/raw/AAAA-MM-JJ/…`) | Rejouable, lisible, zéro infra ; migrable vers un stockage objet (MinIO/S3) |
+| Stockage brut | Fichiers **JSON par source et par run** (`data/raw/AAAA-MM-JJ/HHMMSS/`) | Rejouable, lisible, zéro infra ; migrable vers un stockage objet (MinIO/S3) |
 | Stockage propre | **SQLite** (fichier `data/gazette.db`, volume Docker) | Un seul écrivain, quelques fois par jour : SQLite suffit.|
 | Thèmes | **TF-IDF + clustering** (KMeans / HDBSCAN) + mots-clés par cluster | Explicable, rapide, pas de GPU ni d'API payante |
 | Livraison | Page **HTML statique** générée (Jinja2) servie par nginx | Simple, robuste, rien à maintenir côté serveur |

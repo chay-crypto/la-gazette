@@ -10,7 +10,7 @@ flowchart LR
         CRON(["Ordonnanceur<br/>cron : collecte /2 h<br/>édition 06:00"])
 
         C["1. Collecte<br/>Python · feedparser"]
-        B[("2. Stockage brut<br/>JSON horodatés<br/>data/raw/AAAA-MM-JJ/")]
+        B[("2. Stockage brut<br/>JSON horodatés<br/>data/raw/AAAA-MM-JJ/HHMMSS/")]
         N["3. Nettoyage + qualité<br/>dédoublonnage, dates UTC,<br/>filtre &lt; 24 h, contrôles"]
         P[("Base propre<br/>SQLite<br/>data/gazette.db")]
         T["4. Thèmes<br/>TF-IDF + clustering"]
