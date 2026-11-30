@@ -66,6 +66,8 @@ Tous les flux ont été testés le 30/11/2026 (code HTTP, nombre d'articles, dat
 | La Dépêche du Midi | HTTP 404, l'adresse n'existe plus | Écarté, remplacé par Midi Libre |
 | Le Parisien | HTTP 404 | Écarté |
 | Sud Ouest | Non concluant | Non retenu, à retester |
+| Ouest-France | Flux OK (HTTP 200) mais robots.txt : `Disallow: /` pour tous les robots | Écarté : l'éditeur interdit l'accès automatique |
+| L'Humanité | Flux OK (HTTP 200) mais robots.txt : `Disallow: */feed` | Écarté : les flux sont interdits aux robots |
 
 ## 6. Risques
 
