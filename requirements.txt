@@ -4,3 +4,4 @@ scikit-learn
 jinja2
 pytest
 ruff
+psycopg[binary]>=3.2,<4
