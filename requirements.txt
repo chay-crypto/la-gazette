@@ -7,3 +7,5 @@ ruff
 psycopg[binary]>=3.2,<4
 
 prefect>=3,<4
+
+asyncpg>=0.29,<1
