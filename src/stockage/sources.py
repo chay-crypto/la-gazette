@@ -43,3 +43,36 @@ def sources_actives():
 if __name__ == "__main__":
     nombre = importer_sources()
     print(f"{nombre} sources importees ou mises a jour")
+
+
+def enregistrer_reussite(nom, etag, last_modified):
+    with connexion() as conn, conn.cursor() as cur:
+        cur.execute(
+            """
+            UPDATE sources
+            SET derniere_reussite = NOW(),
+                echecs_consecutifs = 0,
+                etag = %s,
+                last_modified = %s
+            WHERE nom = %s
+            """,
+            (etag, last_modified, nom),
+        )
+
+
+def enregistrer_echec(nom):
+    with connexion() as conn, conn.cursor() as cur:
+        cur.execute(
+            """
+            UPDATE sources
+            SET echecs_consecutifs = echecs_consecutifs + 1,
+                actif = CASE
+                    WHEN echecs_consecutifs + 1 >= 3 THEN FALSE
+                    ELSE actif
+                END
+            WHERE nom = %s
+            RETURNING nom, actif, echecs_consecutifs
+            """,
+            (nom,),
+        )
+        return cur.fetchone()
