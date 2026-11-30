@@ -1,6 +1,6 @@
 # Note de cadrage — La gazette
 
-**Équipe :** _ton prénom_, Ghaith · **Dépôt :** https://github.com/chay-crypto/la-gazette · **Date :** novembre 2026
+**Équipe :** Chaima, Ghaith · **Dépôt :** https://github.com/chay-crypto/la-gazette · **Date :** novembre 2026
 
 ## 1. Le besoin, avec nos mots
 
@@ -34,11 +34,11 @@ Issue de la veille éclair (six sujets, deux options chacun) : voir [`veille.md`
 | Langage | **Python 3.12** | Écosystème RSS (`feedparser`), data (`pandas`) et NLP (`scikit-learn`) ; connu de toute l'équipe |
 | Collecte | `feedparser` + `httpx` | Les éditeurs exposent du RSS : pas besoin de scraper, c'est légal et stable |
 | Stockage brut | Fichiers **JSON par source et par run** (`data/raw/AAAA-MM-JJ/…`) | Rejouable, lisible, zéro infra ; migrable vers un stockage objet (MinIO/S3) |
-| Stockage propre | **SQLite** (fichier `data/gazette.db`, volume Docker) | Un seul écrivain, une fois par jour : SQLite suffit. Zéro service à faire tourner, contrainte d'unicité sur l'URL pour dédoublonner, SQL standard |
+| Stockage propre | **SQLite** (fichier `data/gazette.db`, volume Docker) | Un seul écrivain, quelques fois par jour : SQLite suffit.|
 | Thèmes | **TF-IDF + clustering** (KMeans / HDBSCAN) + mots-clés par cluster | Explicable, rapide, pas de GPU ni d'API payante |
 | Livraison | Page **HTML statique** générée (Jinja2) servie par nginx | Simple, robuste, rien à maintenir côté serveur |
 | Conteneurs | **Docker + Docker Compose** | Même environnement sur nos postes et en prod |
-| Ordonnancement | **cron dans un conteneur** (déclenchement 6 h) au départ | Suffisant pour un job quotidien ; Prefect envisagé si le DAG se complexifie |
+| Ordonnancement | **cron dans un conteneur** : collecte toutes les 2 h, nettoyage + thèmes + édition à 6 h | Les flux ne gardent que ~20 articles : il faut passer souvent pour couvrir 24 h. Cron suffit ; Prefect envisagé si le DAG se complexifie |
 | CI | GitHub Actions (lint, tests, build d'image) | Gratuit, intégré au dépôt |
 | Supervision | **Logs structurés** (JSON) + **alerte si pas d'édition à 7 h** (Uptime Kuma auto-hébergé) ; Prometheus + Grafana plus tard | Répond d'abord à « est-ce sorti, complet, à l'heure ? » sans infra lourde |
 | Infra as code | Docker Compose maintenant, **Terraform/Ansible** quand l'infra arrive | On décrit l'infra une fois qu'on connaît la cible |
@@ -54,6 +54,19 @@ Issue de la veille éclair (six sujets, deux options chacun) : voir [`veille.md`
 - **PostgreSQL** : plus « prod », mais un service de plus à faire tourner et sauvegarder pour un seul écrivain quotidien ; migration possible si le besoin apparaît (même SQL).
 - **Prometheus + Grafana dès maintenant** : trois services de plus pour un job quotidien ; prévu quand l'infra de prod arrive.
 
+## Sources testées et écartées
+
+Tous les flux ont été testés le 30/11/2026 (code HTTP, nombre d'articles, date du dernier article).
+
+| Journal | Résultat | Décision |
+|---|---|---|
+| La Voix du Nord | HTTP 403, accès refusé aux robots | Écarté : on respecte le refus de l'éditeur |
+| Le Télégramme | HTTP 403 | Écarté, même raison |
+| Les Échos | HTTP 403 | Écarté, même raison |
+| La Dépêche du Midi | HTTP 404, l'adresse n'existe plus | Écarté, remplacé par Midi Libre |
+| Le Parisien | HTTP 404 | Écarté |
+| Sud Ouest | Non concluant | Non retenu, à retester |
+
 ## 6. Risques
 
 | Risque | Parade |
@@ -65,6 +78,8 @@ Issue de la veille éclair (six sujets, deux options chacun) : voir [`veille.md`
 | Édition pas prête à 7 h | Lancement à 6 h, timeout par étape, alerte, réédition possible à la main |
 | Sur-collecte / blocage par un éditeur | Fréquence limitée, User-Agent identifié, cache HTTP (ETag/Last-Modified) |
 | Machine perso éteinte la nuit | Accepté jusqu'au TD 4/6 ; tout est conteneurisé pour migrer |
+| Un éditeur bloque les robots (403), comme La Voix du Nord ou Les Échos | On ne contourne pas : la source est écartée et remplacée. Le test des flux est relancé régulièrement |
+| Flux limités aux 20 derniers articles : une seule collecte à 6 h rate une partie des 24 h | Collecter plusieurs fois par jour (par exemple toutes les 2 h) et dédoublonner |
 
 ## 7. Rôles dans l'équipe
 
@@ -72,7 +87,7 @@ Issue de la veille éclair (six sujets, deux options chacun) : voir [`veille.md`
 
 | Rôle | Qui | Sujets de veille |
 |---|---|---|
-| **Données** : collecte, `sources.csv`, stockage, qualité, thèmes, édition | _ton prénom_ (chay-crypto) | 1. Récupérer · 3. Stocker · 4. Regrouper |
+| **Données** : collecte, `sources.csv`, stockage, qualité, thèmes, édition | Chaima (chay-crypto) | 1. Récupérer · 3. Stocker · 4. Regrouper |
 | **DevOps** : Docker, CI, ordonnancement, supervision, infra | Ghaith (ghaithbenhammed) | 2. Faire tourner · 5. Surveiller · 6. Infra en code |
 
 ## 8. Suite
