@@ -1,18 +1,18 @@
 import json
-from datetime import UTC, datetime
 
-from src.stockage.brut import sauver_brut, slug
+from src.stockage.brut import chemin_article, compter_articles, ecrire_articles, slug
 
-QUAND = datetime(2026, 11, 30, 6, 0, 5, tzinfo=UTC)
-RESULTATS = [
-    {
-        "source": "L'Est Républicain",
-        "statut_http": 200,
-        "erreur": None,
-        "articles": [{"titre": "Un titre", "lien": "https://x.fr/a"}],
-    },
-    {"source": "Le Monde", "statut_http": 403, "erreur": "HTTP 403", "articles": []},
-]
+ARTICLE = {
+    "id": "abc123",
+    "source": "L'Est Républicain",
+    "lien": "https://x.fr/a",
+    "titre": "Un titre",
+    "resume": "",
+    "publie_le": None,
+    "recupere_le": "2026-11-30T10:00:00+00:00",
+    "rubrique": None,
+    "payload": {},
+}
 
 
 def test_slug():
@@ -20,20 +20,30 @@ def test_slug():
     assert slug("Le Dauphiné libéré") == "le-dauphine-libere"
 
 
-def test_un_fichier_par_source_dans_le_bon_dossier(tmp_path):
-    fichiers = sauver_brut(RESULTATS, base=tmp_path, quand=QUAND)
-    assert [f.name for f in fichiers] == ["l-est-republicain.json", "le-monde.json"]
-    assert fichiers[0].parent == tmp_path / "2026-11-30" / "060005"
+def test_un_fichier_par_article_dans_le_dossier_de_la_source(tmp_path):
+    ecrire_articles([ARTICLE], tmp_path)
+    assert (
+        chemin_article(ARTICLE, tmp_path)
+        == tmp_path / "l-est-republicain" / "abc123.json"
+    )
+    contenu = json.loads(chemin_article(ARTICLE, tmp_path).read_text(encoding="utf-8"))
+    assert contenu == ARTICLE
 
 
-def test_contenu_json_relisible(tmp_path):
-    fichiers = sauver_brut(RESULTATS, base=tmp_path, quand=QUAND)
-    contenu = json.loads(fichiers[0].read_text(encoding="utf-8"))
-    assert contenu["source"] == "L'Est Républicain"
-    assert contenu["articles"][0]["titre"] == "Un titre"
+def test_article_deja_ecrit_n_est_pas_reecrit(tmp_path):
+    assert ecrire_articles([ARTICLE], tmp_path) == {"ecrits": 1, "ignores": 0}
+    modifie = {**ARTICLE, "titre": "Titre changé"}
+    assert ecrire_articles([modifie], tmp_path) == {"ecrits": 0, "ignores": 1}
+    contenu = json.loads(chemin_article(ARTICLE, tmp_path).read_text(encoding="utf-8"))
+    assert contenu["titre"] == "Un titre"  # le premier enregistrement est conservé
 
 
-def test_source_en_echec_est_quand_meme_tracee(tmp_path):
-    fichiers = sauver_brut(RESULTATS, base=tmp_path, quand=QUAND)
-    contenu = json.loads(fichiers[1].read_text(encoding="utf-8"))
-    assert contenu["erreur"] == "HTTP 403"
+def test_pas_de_fichier_temporaire_restant(tmp_path):
+    ecrire_articles([ARTICLE], tmp_path)
+    assert list(tmp_path.rglob("*.tmp")) == []
+
+
+def test_compter_articles(tmp_path):
+    ecrire_articles([ARTICLE, {**ARTICLE, "id": "def456"}], tmp_path)
+    assert compter_articles(tmp_path) == {"l-est-republicain": 2}
+    assert compter_articles(tmp_path / "absent") == {}

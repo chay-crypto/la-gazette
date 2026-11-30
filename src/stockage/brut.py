@@ -1,40 +1,62 @@
-"""Stockage brut : un fichier JSON par source et par exécution.
+"""Stockage brut : un fichier JSON par article dans articles_bruts/.
 
-Arborescence : data/raw/AAAA-MM-JJ/HHMMSS/<source>.json
+Arborescence : <ARTICLES_BRUTS_DIR>/<source>/<id>.json
+L'id est calculé sur (source, lien) : un article déjà écrit n'est jamais réécrit.
 """
 
 from __future__ import annotations
 
 import json
+import os
 import re
 import unicodedata
-from datetime import UTC, datetime
 from pathlib import Path
+
+# Dans Docker, data/ est un volume persistant : articles_bruts/ y survit aux conteneurs.
+DOSSIER_PAR_DEFAUT = os.environ.get("ARTICLES_BRUTS_DIR", "data/articles_bruts")
 
 
 def slug(nom: str) -> str:
-    """« L'Est Républicain » -> « l-est-republicain » (nom de fichier sûr)."""
+    """« L'Est Républicain » -> « l-est-republicain » (nom de dossier sûr)."""
     nom = unicodedata.normalize("NFKD", nom).encode("ascii", "ignore").decode()
     return re.sub(r"[^a-z0-9]+", "-", nom.lower()).strip("-")
 
 
-def dossier_execution(base: str | Path, quand: datetime) -> Path:
-    """Dossier d'une exécution : base/AAAA-MM-JJ/HHMMSS (heure UTC)."""
-    quand = quand.astimezone(UTC)
-    return Path(base) / quand.strftime("%Y-%m-%d") / quand.strftime("%H%M%S")
+def chemin_article(article: dict, base: str | Path = DOSSIER_PAR_DEFAUT) -> Path:
+    return Path(base) / slug(article["source"]) / f"{article['id']}.json"
 
 
-def sauver_brut(
-    resultats: list[dict], base: str | Path = "data/raw", quand: datetime | None = None
-) -> list[Path]:
-    """Écrit un JSON par source. Renvoie la liste des fichiers écrits."""
-    quand = quand or datetime.now(UTC)
-    dossier = dossier_execution(base, quand)
-    dossier.mkdir(parents=True, exist_ok=True)
-    fichiers = []
-    for resultat in resultats:
-        chemin = dossier / f"{slug(resultat['source'])}.json"
-        with open(chemin, "w", encoding="utf-8") as f:
-            json.dump(resultat, f, ensure_ascii=False, indent=2)
-        fichiers.append(chemin)
-    return fichiers
+def ecrire_articles(
+    articles: list[dict], base: str | Path = DOSSIER_PAR_DEFAUT
+) -> dict:
+    """Écrit les articles nouveaux et ignore ceux déjà présents.
+
+    Renvoie les compteurs {"ecrits": n, "ignores": n}.
+    """
+    ecrits = ignores = 0
+    for article in articles:
+        chemin = chemin_article(article, base)
+        if chemin.exists():
+            ignores += 1
+            continue
+        chemin.parent.mkdir(parents=True, exist_ok=True)
+        provisoire = chemin.with_suffix(".tmp")
+        provisoire.write_text(
+            json.dumps(article, ensure_ascii=False, indent=2), encoding="utf-8"
+        )
+        # écriture atomique : jamais de fichier à moitié écrit
+        provisoire.replace(chemin)
+        ecrits += 1
+    return {"ecrits": ecrits, "ignores": ignores}
+
+
+def compter_articles(base: str | Path = DOSSIER_PAR_DEFAUT) -> dict[str, int]:
+    """Nombre d'articles stockés par source (utile pour le bilan de la séance)."""
+    base = Path(base)
+    if not base.exists():
+        return {}
+    return {
+        d.name: len(list(d.glob("*.json")))
+        for d in sorted(base.iterdir())
+        if d.is_dir()
+    }

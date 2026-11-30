@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<feed xmlns="http://www.w3.org/2005/Atom">
+  <title>Journal Atom d'exemple</title>
+  <id>urn:exemple:atom</id>
+  <updated>2026-11-30T09:00:00Z</updated>
+  <entry>
+    <title type="html">Budget 2027 : les &lt;em&gt;sénateurs&lt;/em&gt; votent le texte</title>
+    <link rel="alternate" href="https://atom.exemple.fr/economie/budget-2027"/>
+    <id>urn:exemple:article:1</id>
+    <updated>2026-11-30T09:00:00Z</updated>
+    <summary>Le Sénat a adopté le projet de loi de finances.</summary>
+    <content type="html">&lt;p&gt;Texte intégral de l'article qu'on ne doit jamais garder.&lt;/p&gt;</content>
+    <category term="Économie"/>
+    <author><name>Paul Martin</name></author>
+  </entry>
+</feed>
