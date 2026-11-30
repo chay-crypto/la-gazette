@@ -17,22 +17,28 @@ Six sujets. Pour chacun : deux options, leurs limites, notre reco. Les choix ret
 
 |          | Option A : cron (dans un conteneur, ou cron de l'hôte qui lance `docker compose run`)                                                  | Option B : orchestrateur (Airflow / Prefect)                                                                                             |
 | -------- | -------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
-| Principe | Une ligne de planification lance le pipeline à 6 h                                                                                     | Les étapes forment un DAG avec planification, reprises automatiques et interface web                                                     |
+| Principe | Cron planifie la collecte toutes les 2 h et la génération quotidienne de l'édition à partir de 6 h.                                    | Les étapes forment un DAG avec planification, reprises automatiques et interface web                                                     |
 | Limites  | Pas de reprise automatique ni d'historique des exécutions ; rien ne prévient si le job ne s'est pas lancé (il faut l'ajouter soi-même) | Airflow est lourd (scheduler, base de métadonnées, webserver) pour un seul job par jour sur un portable ; une brique de plus à maintenir |
 
-**Reco : cron + un script idempotent par étape.** Relancer, c'est relancer la commande : chaque étape peut être rejouée sans créer de doublons, et le brut du jour est conservé. Un « heartbeat » est envoyé à la supervision à la fin de chaque exécution. **Prefect** est le plan B si le pipeline se complexifie ; il est plus léger qu'Airflow et s'écrit en Python pur.
+**Reco : cron + un script idempotent par étape.** Relancer, c'est relancer la commande : chaque étape peut être rejouée sans créer de doublons, et le brut du jour est conservé. Un heartbeat de succès est envoyé uniquement après vérification de la publication de l'édition du jour. **Prefect** est le plan B si le pipeline se complexifie ; il est plus léger qu'Airflow et s'écrit en Python pur.
 
 ### Stratégie d'exécution et de reprise
 
-- Déclenchement quotidien à 6 h (`0 6 * * *`).
+- Collecte RSS toutes les 2 h (`0 */2 * * *`).
+- Traitement quotidien de l'édition à partir de 6 h,
+  après la collecte de 6 h.
 - Fuseau horaire : `Europe/Paris`.
 - Cron exécuté dans un conteneur Linux.
-- Publication de l'édition à 7 h.
+- Édition disponible au plus tard à 7 h.
 - Relances limitées en cas d'erreur temporaire.
-- Verrouillage pour éviter deux exécutions simultanées.
+- Verrouillage pour éviter les exécutions concurrentes.
 - Étapes idempotentes pour permettre leur rejeu.
-- Heartbeat de succès uniquement après vérification
-  de la publication de l'édition du jour.
+- Heartbeat de succès de l'édition uniquement après
+  vérification de sa publication.
+
+La collecte régulière réduit le risque de manquer
+des articles lorsque les flux RSS sont limités
+aux dernières publications.
 
 En local, la machine et Docker doivent rester allumés.
 En production, le pipeline sera hébergé sur une
@@ -46,14 +52,18 @@ infrastructure disponible en permanence.
 
 ## 3. Stocker — le brut, le propre, sous quelle forme
 
-Dans les deux cas, le **brut** est gardé tel que reçu, en JSON horodaté (`data/raw/AAAA-MM-JJ/source.json`), pour pouvoir tout rejouer. Le choix porte sur le **propre**.
+Le **brut** est conservé en JSON horodaté par source et par exécution (`data/raw/AAAA-MM-JJ/HHMMSS/source.json`), avec uniquement les champs autorisés et les métadonnées techniques de collecte. Le choix porte sur le **propre**.
 
 |          | Option A : SQLite                                                                                          | Option B : PostgreSQL                                                                             |
 | -------- | ---------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
 | Principe | Une base SQL dans un seul fichier (`data/gazette.db`), lue et écrite par le pipeline                       | Un serveur de base de données dans son propre conteneur                                           |
 | Limites  | Un seul écrivain à la fois ; pas d'accès réseau ; moins adapté si plusieurs services écrivent en parallèle | Un service de plus à faire tourner, configurer, sauvegarder ; surdimensionné pour un lot par jour |
 
-**Reco : SQLite.** Le pipeline écrit une fois par jour, seul : la limite d'un écrivain ne nous gêne pas. C'est zéro infra, le fichier est dans un volume Docker, et une contrainte `UNIQUE` sur l'URL canonique règle le dédoublonnage. Comme c'est du SQL standard, passer à PostgreSQL plus tard (si l'infra de prod ou plusieurs écrivains le demandent) ne change pas la logique.
+**Reco : SQLite.** Le pipeline utilise un seul processus d'écriture à la fois: la limite d'un écrivain ne nous gêne pas. C'est zéro infra, le fichier est dans un volume Docker, et une contrainte `UNIQUE` sur l'URL canonique règle le dédoublonnage. Comme c'est du SQL standard, passer à PostgreSQL plus tard (si l'infra de prod ou plusieurs écrivains le demandent) ne change pas la logique.
+
+Le brut est conservé en JSON horodaté par source et
+par exécution, avec uniquement les champs autorisés
+et les métadonnées techniques de collecte.
 
 ## 4. Regrouper des textes — par thèmes, avec quelles approches
 
