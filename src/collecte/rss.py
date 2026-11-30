@@ -22,6 +22,9 @@ import httpx
 USER_AGENT = "LaGazetteBot/0.1 (+https://github.com/chay-crypto/la-gazette)"
 TIMEOUT_S = 15
 RESUME_MAX = 500  # nombre maximum de caractères gardés pour le résumé
+# Plafond du summary brut dans payload : certains éditeurs y mettent presque tout
+# l'article, or on ne stocke jamais le texte intégral.
+PAYLOAD_SUMMARY_MAX = 1000
 
 # Champs du flux gardés tels que reçus dans "payload" (pas de content, media, auteur)
 CHAMPS_PAYLOAD = ("id", "title", "link", "summary", "published", "updated")
@@ -98,30 +101,40 @@ def _payload(entree) -> dict:
         for k in CHAMPS_PAYLOAD
         if dict.get(entree, k) is not None
     }
+    if isinstance(payload.get("summary"), str):
+        payload["summary"] = payload["summary"][:PAYLOAD_SUMMARY_MAX]
     tags = [t.get("term") for t in entree.get("tags") or [] if t.get("term")]
     if tags:
         payload["categories"] = tags
     return payload
 
 
-def parser_flux(
+def parser_flux_detail(
     contenu: bytes | str, source: dict, recupere_le: str | None = None
-) -> list[dict]:
-    """Transforme un flux RSS 2.0 ou Atom en articles bruts conformes au contrat."""
+) -> tuple[list[dict], int]:
+    """Transforme un flux RSS 2.0 ou Atom en articles bruts conformes au contrat.
+
+    Préparation minimale seulement (balises HTML retirées) : le vrai nettoyage
+    et les rejets (titre vide, etc.) sont faits au TD 4. Les items sans titre sont
+    donc gardés. Seuls les items sans lien sont écartés, car le lien fait partie de
+    la clé (source, lien) : ils sont comptés pour apparaître dans les journaux.
+    Renvoie (articles, nombre d'items sans lien).
+    """
     recupere_le = recupere_le or datetime.now(UTC).isoformat()
     flux = feedparser.parse(contenu)
     articles = []
+    sans_lien = 0
     for entree in flux.entries:
         lien = (entree.get("link") or "").strip()
-        titre = nettoyer_texte(entree.get("title"))
-        if not lien or not titre:
-            continue  # article inutilisable sans titre ni lien
+        if not lien:
+            sans_lien += 1
+            continue
         articles.append(
             {
                 "id": identifiant(source["nom"], lien),
                 "source": source["nom"],
                 "lien": lien,
-                "titre": titre,
+                "titre": nettoyer_texte(entree.get("title")),
                 "resume": nettoyer_texte(entree.get("summary"))[:RESUME_MAX],
                 "publie_le": _date_utc(entree),
                 "recupere_le": recupere_le,
@@ -129,7 +142,14 @@ def parser_flux(
                 "payload": _payload(entree),
             }
         )
-    return articles
+    return articles, sans_lien
+
+
+def parser_flux(
+    contenu: bytes | str, source: dict, recupere_le: str | None = None
+) -> list[dict]:
+    """Comme parser_flux_detail, sans le compteur d'items sans lien."""
+    return parser_flux_detail(contenu, source, recupere_le)[0]
 
 
 def entetes_conditionnels(source: dict) -> dict:
@@ -170,6 +190,7 @@ def collecter_source(source: dict, client: httpx.Client | None = None) -> dict:
         "etag": source.get("etag"),
         "last_modified": source.get("last_modified"),
         "articles": [],
+        "items_sans_lien": 0,
     }
     proprietaire = client is None
     client = client or httpx.Client(timeout=TIMEOUT_S, follow_redirects=True)
@@ -182,8 +203,14 @@ def collecter_source(source: dict, client: httpx.Client | None = None) -> dict:
             resultat["last_modified"] = (
                 reponse.headers.get("Last-Modified") or resultat["last_modified"]
             )
-            resultat["articles"] = parser_flux(reponse.content, source)
-            if not resultat["articles"] and feedparser.parse(reponse.content).bozo:
+            articles, sans_lien = parser_flux_detail(reponse.content, source)
+            resultat["articles"] = articles
+            resultat["items_sans_lien"] = sans_lien
+            if (
+                not articles
+                and not sans_lien
+                and feedparser.parse(reponse.content).bozo
+            ):
                 resultat["statut"] = ERREUR_PERMANENTE
                 resultat["erreur"] = "flux illisible"
         elif resultat["statut"] != NON_MODIFIE:

@@ -30,5 +30,14 @@
       <link>https://exemple.fr/sans-titre</link>
       <description>Article sans titre : doit être ignoré.</description>
     </item>
+    <item>
+      <title>Article sans lien</title>
+      <description>Impossible à identifier : doit être compté, pas stocké.</description>
+    </item>
+    <item>
+      <title>Article avec un chapô très long</title>
+      <link>https://exemple.fr/societe/chapo-long</link>
+      <description>Texte trop long. Texte trop long. Texte trop long. Texte trop long. Texte trop long. Texte trop long. Texte trop long. Texte trop long. Texte trop long. Texte trop long. Texte trop long. Texte trop long. Texte trop long. Texte trop long. Texte trop long. Texte trop long. Texte trop long. Texte trop long. Texte trop long. Texte trop long. Texte trop long. Texte trop long. Texte trop long. Texte trop long. Texte trop long. Texte trop long. Texte trop long. Texte trop long. Texte trop long. Texte trop long. Texte trop long. Texte trop long. Texte trop long. Texte trop long. Texte trop long. Texte trop long. Texte trop long. Texte trop long. Texte trop long. Texte trop long. Texte trop long. Texte trop long. Texte trop long. Texte trop long. Texte trop long. Texte trop long. Texte trop long. Texte trop long. Texte trop long. Texte trop long. Texte trop long. Texte trop long. Texte trop long. Texte trop long. Texte trop long. Texte trop long. Texte trop long. Texte trop long. Texte trop long. Texte trop long. Texte trop long. Texte trop long. Texte trop long. Texte trop long. Texte trop long. Texte trop long. Texte trop long. Texte trop long. Texte trop long. Texte trop long. Texte trop long. Texte trop long. Texte trop long. Texte trop long. Texte trop long. Texte trop long. Texte trop long. Texte trop long. Texte trop long. Texte trop long. Texte trop long. Texte trop long. Texte trop long. Texte trop long. Texte trop long. Texte trop long. Texte trop long. Texte trop long. Texte trop long. Texte trop long. Texte trop long. Texte trop long. Texte trop long. Texte trop long. Texte trop long. Texte trop long. Texte trop long. Texte trop long. Texte trop long. Texte trop long. Texte trop long. Texte trop long. Texte trop long. Texte trop long. Texte trop long. Texte trop long. Texte trop long. Texte trop long. Texte trop long. Texte trop long. Texte trop long. Texte trop long. Texte trop long. Texte trop long. Texte trop long. Texte trop long. Texte trop long. Texte trop long. Texte trop long. Texte trop long.</description>
+    </item>
   </channel>
 </rss>
