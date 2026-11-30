@@ -24,6 +24,7 @@ RUN groupadd --gid 10001 gazette \
     && useradd --uid 10001 --gid gazette --create-home gazette
 
 COPY --chown=gazette:gazette . .
+RUN find /app/src /app/tests -type f -name "*.py" -exec chmod 644 {} +
 
 RUN mkdir -p /app/data \
     && chown gazette:gazette /app/data
