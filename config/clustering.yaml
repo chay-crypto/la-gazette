@@ -1,0 +1,41 @@
+# Paramètres du regroupement par thèmes (TD5). Toute modification est tracée dans le run.
+fenetre_heures: 24
+
+embeddings:
+  modele: sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2
+  dimension: 384
+  normaliser: true      # vecteurs de norme 1 : distance euclidienne = distance cosinus
+  taille_lot: 64
+  appareil: cpu
+
+algorithme: bertopic    # bertopic | hdbscan | kmeans
+
+themes:
+  cible: 8
+  minimum: 5
+  maximum: 10           # on vise 5 à 10 thèmes, sans forcer
+  articles_minimum: 20  # en dessous, pas de regroupement (run « skipped »)
+
+kmeans:
+  n_clusters: 8
+  random_state: 42
+
+hdbscan:
+  min_cluster_size: 5
+  min_samples: 3
+
+bertopic:
+  fusion_si_trop: false   # true = fusionner jusqu'à « maximum » thèmes (mélangeait Sarkozy, Duterte, Iran…)
+  umap:
+    n_neighbors: 15
+    n_components: 5
+    min_dist: 0.0
+    metric: cosine
+    random_state: 42
+  hdbscan:
+    min_cluster_size: 8   # choisi le 01/12 : 14 thèmes, 6 % de bruit (5 donnait 25 thèmes éparpillés)
+    min_samples: 3
+
+nommage:
+  mots_cles: 5
+  mots_dans_le_nom: 3

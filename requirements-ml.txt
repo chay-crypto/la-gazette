@@ -1,0 +1,13 @@
+# Dépendances ML du TD5 (à intégrer par Ghaith dans requirements.txt / Dockerfile).
+# 1) PyTorch version CPU (plus léger) :
+#      pip install torch==2.* --index-url https://download.pytorch.org/whl/cpu
+# 2) BERTopic SANS ses dépendances (--no-deps) : son paquet « hdbscan » ne s'installe pas sans
+#    compilateur sur Mac/ARM ; BERTopic utilise alors HDBSCAN de scikit-learn (déjà présent).
+#      pip install --no-deps "bertopic>=0.17,<0.18"
+# 3) Le reste :
+sentence-transformers>=5,<7
+umap-learn>=0.5,<0.7
+pandas>=2
+plotly>=5
+tqdm>=4
+pyyaml>=6

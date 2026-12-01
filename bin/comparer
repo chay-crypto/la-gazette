@@ -1,0 +1,22 @@
+#!/usr/bin/env sh
+# Compare K-means / HDBSCAN / BERTopic sur un CSV d'articles propres, avec le VRAI modèle.
+#   bash bin/comparer data_ml/articles_propres_24h.csv
+# Installe les dépendances ML dans un conteneur jetable (cache dans .cache_ml/ : rapide
+# dès la 2e fois), télécharge le modèle une seule fois, écrit rapports/comparaison-clustering.md.
+set -eu
+cd "$(dirname "$0")/.."
+[ -f .env ] || cp .env.example .env
+CSV="${1:-data_ml/articles_propres_24h.csv}"
+mkdir -p .cache_ml rapports
+
+docker compose run --build --rm --no-deps --user root \
+    -v "$PWD:/app" \
+    -e PIP_CACHE_DIR=/app/.cache_ml/pip -e HF_HOME=/app/.cache_ml/hf \
+    -e TEST_MODELE_REEL=1 \
+    pipeline sh -c "
+        pip install -q torch==2.* --index-url https://download.pytorch.org/whl/cpu &&
+        pip install -q --no-deps 'bertopic>=0.17,<0.18' &&
+        pip install -q -r requirements-ml.txt &&
+        python -m pytest -q -p no:cacheprovider tests/test_embeddings.py &&
+        python -m src.ml.comparer '$CSV'
+    "

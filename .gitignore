@@ -20,3 +20,7 @@ data/
 .env
 .env.*
 !.env.example
+# TD5 : données et caches ML locaux, rapports générés
+data_ml/
+.cache_ml/
+rapports/
