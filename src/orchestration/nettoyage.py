@@ -4,6 +4,7 @@
 from prefect import get_run_logger, task
 from prefect.artifacts import create_markdown_artifact, create_table_artifact
 
+from src.monitoring.alertes import notifier_qualite
 from src.nettoyage.nettoyage import (
     charger_articles_bruts,
     controler,
@@ -77,6 +78,11 @@ def nettoyage_qualite():
     )
 
     logger.info("Rapport qualite : %s", chemin)
+
+    if notifier_qualite(controles):
+        logger.warning("Alerte qualite envoyee par email")
+    else:
+        logger.info("Aucune nouvelle notification qualite")
 
     return {
         "rapport": rapport,
