@@ -11,6 +11,12 @@ services:
       POSTGRES_DB: ${POSTGRES_DB}
       POSTGRES_USER: ${POSTGRES_USER}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      SMTP_HOST: ${SMTP_HOST:-smtp.gmail.com}
+      SMTP_PORT: ${SMTP_PORT:-587}
+      SMTP_USER: ${SMTP_USER:-}
+      SMTP_PASSWORD: ${SMTP_PASSWORD:-}
+      SMTP_RECIPIENTS: ${SMTP_RECIPIENTS:-}
+      ALERTES_EMAIL_ACTIVE: ${ALERTES_EMAIL_ACTIVE:-false}
     volumes:
       - gazette_data:/app/data
     depends_on:
@@ -19,6 +25,7 @@ services:
 
   db:
     image: postgres:16-alpine
+    restart: unless-stopped
     environment:
       POSTGRES_DB: ${POSTGRES_DB}
       POSTGRES_USER: ${POSTGRES_USER}
@@ -72,6 +79,12 @@ services:
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
       PREFECT_API_URL: "http://prefect-server:4200/api"
       DO_NOT_TRACK: "1"
+      SMTP_HOST: ${SMTP_HOST:-smtp.gmail.com}
+      SMTP_PORT: ${SMTP_PORT:-587}
+      SMTP_USER: ${SMTP_USER:-}
+      SMTP_PASSWORD: ${SMTP_PASSWORD:-}
+      SMTP_RECIPIENTS: ${SMTP_RECIPIENTS:-}
+      ALERTES_EMAIL_ACTIVE: ${ALERTES_EMAIL_ACTIVE:-false}
     volumes:
       - gazette_data:/app/data
     depends_on:

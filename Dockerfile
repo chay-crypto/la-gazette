@@ -14,6 +14,7 @@ FROM python:3.12-slim AS runtime
 
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
+    RUFF_NO_CACHE=true \
     PATH="/opt/venv/bin:$PATH"
 
 WORKDIR /app
