@@ -9,6 +9,8 @@
       <link>https://exemple.fr/politique/reforme-retraites</link>
       <description><![CDATA[<p>Les députés <b>reprennent</b> l&#8217;examen du texte ce lundi.</p>]]></description>
       <pubDate>Mon, 30 Nov 2026 08:47:41 +0100</pubDate>
+      <category>Politique</category>
+      <enclosure url="https://exemple.fr/image.jpg" type="image/jpeg" length="1000"/>
       <guid>https://exemple.fr/politique/reforme-retraites</guid>
       <author>journaliste@exemple.fr (Jeanne Dupont)</author>
     </item>
@@ -27,6 +29,15 @@
       <title></title>
       <link>https://exemple.fr/sans-titre</link>
       <description>Article sans titre : doit être ignoré.</description>
+    </item>
+    <item>
+      <title>Article sans lien</title>
+      <description>Impossible à identifier : doit être compté, pas stocké.</description>
+    </item>
+    <item>
+      <title>Article avec un chapô très long</title>
+      <link>https://exemple.fr/societe/chapo-long</link>
+      <description>Texte trop long. Texte trop long. Texte trop long. Texte trop long. Texte trop long. Texte trop long. Texte trop long. Texte trop long. Texte trop long. Texte trop long. Texte trop long. Texte trop long. Texte trop long. Texte trop long. Texte trop long. Texte trop long. Texte trop long. Texte trop long. Texte trop long. Texte trop long. Texte trop long. Texte trop long. Texte trop long. Texte trop long. Texte trop long. Texte trop long. Texte trop long. Texte trop long. Texte trop long. Texte trop long. Texte trop long. Texte trop long. Texte trop long. Texte trop long. Texte trop long. Texte trop long. Texte trop long. Texte trop long. Texte trop long. Texte trop long. Texte trop long. Texte trop long. Texte trop long. Texte trop long. Texte trop long. Texte trop long. Texte trop long. Texte trop long. Texte trop long. Texte trop long. Texte trop long. Texte trop long. Texte trop long. Texte trop long. Texte trop long. Texte trop long. Texte trop long. Texte trop long. Texte trop long. Texte trop long. Texte trop long. Texte trop long. Texte trop long. Texte trop long. Texte trop long. Texte trop long. Texte trop long. Texte trop long. Texte trop long. Texte trop long. Texte trop long. Texte trop long. Texte trop long. Texte trop long. Texte trop long. Texte trop long. Texte trop long. Texte trop long. Texte trop long. Texte trop long. Texte trop long. Texte trop long. Texte trop long. Texte trop long. Texte trop long. Texte trop long. Texte trop long. Texte trop long. Texte trop long. Texte trop long. Texte trop long. Texte trop long. Texte trop long. Texte trop long. Texte trop long. Texte trop long. Texte trop long. Texte trop long. Texte trop long. Texte trop long. Texte trop long. Texte trop long. Texte trop long. Texte trop long. Texte trop long. Texte trop long. Texte trop long. Texte trop long. Texte trop long. Texte trop long. Texte trop long. Texte trop long. Texte trop long. Texte trop long. Texte trop long. Texte trop long. Texte trop long. Texte trop long. Texte trop long. Texte trop long.</description>
     </item>
   </channel>
 </rss>
