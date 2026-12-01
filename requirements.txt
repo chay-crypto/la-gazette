@@ -3,3 +3,4 @@ httpx
 scikit-learn
 jinja2
 pytest
+ruff

@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0">
+  <channel>
+    <title>Journal d'exemple</title>
+    <link>https://exemple.fr/</link>
+    <description>Flux de test pour La gazette</description>
+    <item>
+      <title><![CDATA[Réforme des retraites : le débat reprend à l'Assemblée]]></title>
+      <link>https://exemple.fr/politique/reforme-retraites</link>
+      <description><![CDATA[<p>Les députés <b>reprennent</b> l&#8217;examen du texte ce lundi.</p>]]></description>
+      <pubDate>Mon, 30 Nov 2026 08:47:41 +0100</pubDate>
+      <guid>https://exemple.fr/politique/reforme-retraites</guid>
+      <author>journaliste@exemple.fr (Jeanne Dupont)</author>
+    </item>
+    <item>
+      <title>Rugby : le XV de France s'impose face à l'Afrique du Sud</title>
+      <link>https://exemple.fr/sport/rugby-xv-de-france</link>
+      <description>Une victoire 40-34 à Twickenham.</description>
+      <pubDate>Mon, 30 Nov 2026 05:45:00 GMT</pubDate>
+    </item>
+    <item>
+      <title>Article sans date</title>
+      <link>https://exemple.fr/societe/sans-date</link>
+      <description>Cet article n'a pas de date de publication.</description>
+    </item>
+    <item>
+      <title></title>
+      <link>https://exemple.fr/sans-titre</link>
+      <description>Article sans titre : doit être ignoré.</description>
+    </item>
+  </channel>
+</rss>
