@@ -173,7 +173,15 @@ def test_controle_detecte_une_date_future_et_un_taux_de_rejet_trop_haut():
             "publie_le": "2030-01-01T00:00:00+00:00",
         }
     ]
-    rapport = {"par_source": {"X": {"entrees": 10, "taux_rejet": 0.9}}}
+    rapport = {
+        "par_source": {
+            "X": {
+                "entrees": 10,
+                "rejetes": 9,
+                "taux_rejet": 0.9,
+            }
+        }
+    }
     controles = {c["nom"]: c for c in controler(propres, rapport, MAINTENANT)}
     assert not controles["aucune_date_future"]["ok"]
     assert not controles["taux_rejet_par_source"]["ok"]

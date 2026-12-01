@@ -199,10 +199,9 @@ def r11_titre_gabarit(a: dict, maintenant: datetime) -> str | None:
 
 def r06_date_future(a: dict, maintenant: datetime) -> str | None:
     date = a["publie_le"]
-    if date and date > maintenant + TOLERANCE_FUTUR:
+    if date and date > maintenant:
         return f"publié le {date.isoformat()}"
     return None
-
 
 def r07_date_absente(a: dict, maintenant: datetime) -> str | None:
     return "pas de date de publication" if a["publie_le"] is None else None

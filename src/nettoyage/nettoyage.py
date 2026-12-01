@@ -21,9 +21,6 @@ from src.nettoyage.regles import REGLES, DetecteurDoublons, premiere_regle
 from src.stockage.brut import DOSSIER_PAR_DEFAUT
 
 TAUX_REJET_MAX = 0.8  # contrôle : une source ne doit pas voir plus de 80 % de rejets
-ENTREES_MIN_CONTROLE = (
-    5  # sous ce volume, le taux de rejet d'une source n'est pas significatif
-)
 
 
 def charger_articles_bruts(base: str | Path = DOSSIER_PAR_DEFAUT) -> list[dict]:
@@ -162,9 +159,10 @@ def controler(
     cles = [(p["source"], p["lien"]) for p in propres]
     doublons = len(cles) - len(set(cles))
     sources_trop_rejetees = {
-        source: s["taux_rejet"]
+        source: s["rejetes"] / s["entrees"]
         for source, s in rapport["par_source"].items()
-        if s["entrees"] >= ENTREES_MIN_CONTROLE and s["taux_rejet"] > TAUX_REJET_MAX
+        if s["entrees"] > 0
+        and s["rejetes"] / s["entrees"] > TAUX_REJET_MAX
     }
     return [
         {
