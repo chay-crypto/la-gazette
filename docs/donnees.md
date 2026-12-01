@@ -1,6 +1,6 @@
 # Dictionnaire de données
 
-Ce document décrit les données produites par la collecte (TD 3). Il sera complété au fil des TD (données nettoyées, thèmes, édition).
+Ce document est le contrat des données de la gazette : la collecte (TD 3), le nettoyage (TD 4), puis les thèmes et l'édition (TD suivants).
 
 ## 1. Articles bruts : `articles_bruts/`
 
@@ -82,3 +82,80 @@ Une ligne par journal. La migration et la gestion des échecs sont faites côté
 - `User-Agent: LaGazetteBot/0.1 (+https://github.com/chay-crypto/la-gazette)`.
 - En-têtes conditionnels `If-None-Match` (etag) et `If-Modified-Since` (last_modified) : si le flux n'a pas changé, l'éditeur répond 304 et rien n'est retéléchargé.
 - Timeout de 15 s, sources collectées une par une (pas de parallélisme sur un même éditeur), toutes les 30 min.
+
+## 4. Table `articles_propres` (PostgreSQL, migration versionnée)
+
+Une ligne par article gardé par le nettoyage. Elle est remplie à chaque passage par `nettoyer()` (voir section 6) et sert d'entrée au regroupement par thèmes.
+
+| Champ | Type SQL proposé | Contrainte | Description |
+|---|---|---|---|
+| `id` | `char(16)` | clé primaire | **Le même `id` que l'article brut.** C'est ce qui permet de retrouver le brut. |
+| `source` | `text` | non nul, référence `sources.nom` | Nom du journal. |
+| `lien` | `text` | non nul, unique avec `source` | Lien vers l'article d'origine. |
+| `titre` | `text` | non nul, non vide | Titre nettoyé : sans HTML, entités décodées, encodage réparé, espaces normalisés. |
+| `extrait` | `text` | ≤ 300 caractères | Chapô nettoyé et coupé sur un mot (« … »). Vide si absent. |
+| `rubrique` | `text` | peut être nul | Rubrique du flux, nettoyée. |
+| `publie_le` | `timestamptz` | non nul, ≤ maintenant | Date de publication en UTC. |
+| `recupere_le` | `timestamptz` | non nul | Moment de la collecte. |
+| `titre_normalise` | `text` | non nul | Titre en minuscules, sans accents ni ponctuation. Sert au dédoublonnage et au regroupement. |
+| `nettoye_le` | `timestamptz` | non nul | Moment du passage de nettoyage. |
+
+Index utiles : `(publie_le)` pour la fenêtre de 24 h de l'édition, `(source)` pour le rapport.
+
+## 5. Table `rejets` (PostgreSQL, migration versionnée)
+
+Une ligne par article écarté. On garde le motif pour pouvoir expliquer chaque rejet et corriger une règle trop gourmande.
+
+| Champ | Type SQL proposé | Contrainte | Description |
+|---|---|---|---|
+| `id` | `char(16)` | clé primaire | Même `id` que l'article brut. |
+| `source` | `text` | non nul | Nom du journal. |
+| `lien` | `text` | non nul | Lien de l'article. |
+| `titre` | `text` | peut être vide | Titre nettoyé (vide pour `R05_titre_vide`). |
+| `regle` | `text` | non nul, l'une des valeurs ci-dessous | Identifiant de la règle qui a rejeté l'article. |
+| `motif` | `text` | non nul | Nom lisible de la règle (« Horoscope »). |
+| `detail` | `text` | peut être nul | Pourquoi, précisément : `mot-clé « horoscope »`, `Jaccard 0.92 avec 3f9a…`, `publié le 2027-01-15…`. |
+| `publie_le` | `timestamptz` | peut être nul | Date de publication (nulle pour `R07_date_absente`). |
+| `nettoye_le` | `timestamptz` | non nul | Moment du passage. |
+
+Valeurs possibles de `regle` (détail dans `docs/qualite.md`) : `R01_publi`, `R02_horoscope`, `R03_programme_tv`, `R04_jeux`, `R05_titre_vide`, `R06_date_future`, `R07_date_absente`, `R08_encodage`, `R09_doublon_exact`, `R10_doublon_approx`, `R11_titre_gabarit`.
+
+Un article est soit dans `articles_propres`, soit dans `rejets`, jamais dans les deux. Le nettoyage est **rejouable** : relancé sur les mêmes bruts, il donne le même résultat. On peut donc vider les deux tables et tout recalculer après avoir changé une règle (insertion avec `ON CONFLICT (id) DO UPDATE`).
+
+## 6. Interface nettoyage ↔ orchestration
+
+```python
+from src.nettoyage.nettoyage import charger_articles_bruts, nettoyer, controler, ecrire_rapport
+
+resultat = nettoyer(charger_articles_bruts())        # fonction pure : n'écrit rien
+# resultat["propres"]  -> lignes pour articles_propres (dates en texte ISO 8601 UTC)
+# resultat["rejets"]   -> lignes pour rejets
+# resultat["rapport"]  -> entrees, gardes, rejetes, taux_rejet, par_regle, par_source, top_rejets
+controles = controler(resultat["propres"], resultat["rapport"])
+# -> [{"nom": ..., "ok": True/False, "valeur": ..., "seuil": ...}]  : métriques + alerte si ok == False
+ecrire_rapport(resultat["rapport"], controles)       # rapports/qualite-AAAA-MM-JJ.md et .json
+```
+
+Pour lancer à la main : `python -m src.nettoyage` (code de sortie 1 si un contrôle échoue).
+
+## 7. Fraîcheur, rétention, ce qu'on ne stocke pas
+
+| Donnée | Fraîcheur | Rétention |
+|---|---|---|
+| Articles bruts | Collecte toutes les 30 min | 90 jours, puis suppression. Cela suffit pour rejouer le nettoyage. |
+| `articles_propres` | Nettoyage après chaque collecte | 90 jours, comme les bruts. |
+| `rejets` | Nettoyage après chaque collecte | 30 jours : ils servent à régler les règles, pas à l'édition. |
+| Rapports qualité | Un par jour (écrasé à chaque passage du jour) | 1 an : ce sont de petits fichiers et ils montrent l'évolution. |
+| Éditions | Une par jour à 7 h | Un mois en accès direct, puis archivées en stockage froid. |
+
+**Ce qu'on ne stocke pas** : le texte intégral des articles, les images, les noms d'auteurs (donnée personnelle), les commentaires des lecteurs, les cookies et les pages HTML des sites. On ne garde que ce que le flux RSS publie déjà : titre, chapô court, lien, date et rubrique.
+
+## 8. Traçabilité
+
+D'un article propre, on remonte à sa source en trois étapes :
+
+1. `articles_propres.id` est **le même** que l'`id` de l'article brut ;
+2. le brut est dans `articles_bruts/<slug source>/<id>.json` : il contient le `payload` tel que reçu et `recupere_le` ;
+3. `source` renvoie à la ligne de la table `sources` (URL du flux).
+
+Dans l'autre sens, un article absent de la gazette se trouve dans `rejets` avec sa règle et son détail. Pour un doublon, le détail donne l'`id` de l'article gardé à sa place.

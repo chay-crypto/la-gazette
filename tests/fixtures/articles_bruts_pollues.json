@@ -1,0 +1,178 @@
+[
+  {
+    "id": "id01",
+    "source": "Le Monde",
+    "lien": "https://lemonde.fr/a1",
+    "titre": "Budget 2027 : le Sénat adopte le projet de loi de finances",
+    "resume": "Les sénateurs ont voté le texte dans la nuit.",
+    "publie_le": "2026-11-30T08:00:00+00:00",
+    "recupere_le": "2026-11-30T09:00:00+00:00",
+    "rubrique": "Politique",
+    "payload": {}
+  },
+  {
+    "id": "id02",
+    "source": "Le Figaro",
+    "lien": "https://lefigaro.fr/a2",
+    "titre": "Black Friday : nos bons plans high-tech du jour",
+    "resume": "Sélection de promotions.",
+    "publie_le": "2026-11-30T08:00:00+00:00",
+    "recupere_le": "2026-11-30T09:00:00+00:00",
+    "rubrique": "Le Figaro Services",
+    "payload": {}
+  },
+  {
+    "id": "id03",
+    "source": "Midi Libre",
+    "lien": "https://midilibre.fr/a3",
+    "titre": "Contenu partenaire - Découvrez la nouvelle gamme de cuisines",
+    "resume": "Publi-reportage.",
+    "publie_le": "2026-11-30T08:00:00+00:00",
+    "recupere_le": "2026-11-30T09:00:00+00:00",
+    "rubrique": null,
+    "payload": {}
+  },
+  {
+    "id": "id04",
+    "source": "Le Progrès",
+    "lien": "https://leprogrès.fr/a4",
+    "titre": "Horoscope du lundi 30 novembre 2026",
+    "resume": "Bélier : journée chargée.",
+    "publie_le": "2026-11-30T08:00:00+00:00",
+    "recupere_le": "2026-11-30T09:00:00+00:00",
+    "rubrique": "Horoscope",
+    "payload": {}
+  },
+  {
+    "id": "id05",
+    "source": "Le Dauphiné libéré",
+    "lien": "https://ledauphinélibéré.fr/a5",
+    "titre": "Programme TV : que regarder ce soir à la télé ?",
+    "resume": "",
+    "publie_le": "2026-11-30T08:00:00+00:00",
+    "recupere_le": "2026-11-30T09:00:00+00:00",
+    "rubrique": null,
+    "payload": {}
+  },
+  {
+    "id": "id06",
+    "source": "L'Est Républicain",
+    "lien": "https://l'estrépublicain.fr/a6",
+    "titre": "Jeu-concours : 10 places à gagner pour le match",
+    "resume": "",
+    "publie_le": "2026-11-30T08:00:00+00:00",
+    "recupere_le": "2026-11-30T09:00:00+00:00",
+    "rubrique": null,
+    "payload": {}
+  },
+  {
+    "id": "id07",
+    "source": "Libération",
+    "lien": "https://libération.fr/a7",
+    "titre": "",
+    "resume": "Article sans titre.",
+    "publie_le": "2026-11-30T08:00:00+00:00",
+    "recupere_le": "2026-11-30T09:00:00+00:00",
+    "rubrique": null,
+    "payload": {}
+  },
+  {
+    "id": "id08",
+    "source": "La Croix",
+    "lien": "https://lacroix.fr/a8",
+    "titre": "Élections : les résultats définitifs publiés",
+    "resume": "",
+    "publie_le": "2027-01-15T10:00:00+00:00",
+    "recupere_le": "2026-11-30T09:00:00+00:00",
+    "rubrique": null,
+    "payload": {}
+  },
+  {
+    "id": "id09",
+    "source": "Le Monde",
+    "lien": "https://lemonde.fr/a9",
+    "titre": "Article sans date de publication sur la réforme",
+    "resume": "",
+    "publie_le": null,
+    "recupere_le": "2026-11-30T09:00:00+00:00",
+    "rubrique": null,
+    "payload": {}
+  },
+  {
+    "id": "id10",
+    "source": "Le Figaro",
+    "lien": "https://lefigaro.fr/a10",
+    "titre": "RÃ©forme des retraites : le dÃ©bat reprend",
+    "resume": "Les dÃ©putÃ©s reprennent lâ€™examen.",
+    "publie_le": "2026-11-30T08:00:00+00:00",
+    "recupere_le": "2026-11-30T09:00:00+00:00",
+    "rubrique": null,
+    "payload": {}
+  },
+  {
+    "id": "id11",
+    "source": "Le Progrès",
+    "lien": "https://leprogrès.fr/a11",
+    "titre": "Procès de Nicolas Sarkozy : la cour d'appel rend son arrêt",
+    "resume": "Dépêche AFP.",
+    "publie_le": "2026-11-30T05:30:00+00:00",
+    "recupere_le": "2026-11-30T09:00:00+00:00",
+    "rubrique": null,
+    "payload": {}
+  },
+  {
+    "id": "id12",
+    "source": "L'Est Républicain",
+    "lien": "https://l'estrépublicain.fr/a12",
+    "titre": "Procès de Nicolas Sarkozy : la cour d'appel rend son arrêt",
+    "resume": "Dépêche AFP.",
+    "publie_le": "2026-11-30T05:45:00+00:00",
+    "recupere_le": "2026-11-30T09:00:00+00:00",
+    "rubrique": null,
+    "payload": {}
+  },
+  {
+    "id": "id13",
+    "source": "Le Dauphiné libéré",
+    "lien": "https://ledauphinélibéré.fr/a13",
+    "titre": "Procès de Nicolas Sarkozy : la cour d'appel rend enfin son arrêt",
+    "resume": "Dépêche AFP.",
+    "publie_le": "2026-11-30T06:00:00+00:00",
+    "recupere_le": "2026-11-30T09:00:00+00:00",
+    "rubrique": null,
+    "payload": {}
+  },
+  {
+    "id": "id14",
+    "source": "Midi Libre",
+    "lien": "https://midilibre.fr/a14",
+    "titre": "Inondations dans l'Hérault : trois communes en alerte rouge",
+    "resume": "<p>Les pompiers sont <b>mobilisés</b>&nbsp;depuis la nuit.</p>",
+    "publie_le": "2026-11-30T08:00:00+00:00",
+    "recupere_le": "2026-11-30T09:00:00+00:00",
+    "rubrique": "Faits divers",
+    "payload": {}
+  },
+  {
+    "id": "id15",
+    "source": "La Croix",
+    "lien": "https://lacroix.fr/a15",
+    "titre": "Concours de recrutement des enseignants : les inscriptions ouvertes",
+    "resume": "Les candidats ont jusqu'à janvier.",
+    "publie_le": "2026-11-30T08:00:00+00:00",
+    "recupere_le": "2026-11-30T09:00:00+00:00",
+    "rubrique": null,
+    "payload": {}
+  },
+  {
+    "id": "id16",
+    "source": "Le Progrès",
+    "lien": "https://www.leprogres.fr/videos/v16",
+    "titre": "Vidéo. $content.TitleNoTags",
+    "resume": "",
+    "publie_le": "2026-11-30T07:00:00+00:00",
+    "recupere_le": "2026-11-30T09:00:00+00:00",
+    "rubrique": null,
+    "payload": {}
+  }
+]
