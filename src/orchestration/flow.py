@@ -1,8 +1,10 @@
-"""Flow Prefect de collecte des articles."""
+
+"""Flow Prefect de collecte et de nettoyage des articles."""
 
 from prefect import flow, get_run_logger, task
 
 from src.orchestration.collecte import executer_collecte
+from src.orchestration.nettoyage import nettoyage_qualite
 from src.stockage.migrations import migrer
 from src.stockage.sources import importer_sources
 
@@ -44,7 +46,12 @@ def pipeline_collecte():
         erreurs,
     )
 
-    return bilans
+    qualite = nettoyage_qualite()
+
+    return {
+        "collecte": bilans,
+        "qualite": qualite,
+    }
 
 
 if __name__ == "__main__":
